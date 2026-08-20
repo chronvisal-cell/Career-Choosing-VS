@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="km" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ប្រព័ន្ធវាយតម្លៃ និងវិភាគបុគ្គលិកលក្ខណៈសិស្ស - StudentProfile PRO v4.0 MAX</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- html2pdf.js for Reliable Direct PDF Download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- Google Fonts: Kantumruy Pro & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Kantumruy Pro', 'Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0f7ff',
+              100: '#e0effe',
+              200: '#bae0fd',
+              500: '#0284c7',
+              600: '#0369a1',
+              700: '#075985',
+              800: '#0c4a6e',
+              900: '#082f49',
+            }
+          },
+          boxShadow: {
+            'glow-sky': '0 0 25px -5px rgba(2, 132, 199, 0.3)',
+            'glow-purple': '0 0 25px -5px rgba(147, 51, 234, 0.3)',
+            'glow-emerald': '0 0 25px -5px rgba(16, 185, 129, 0.3)',
+            'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.07)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Kantumruy Pro', 'Plus Jakarta Sans', sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    
+    .glass-card { 
+      background: rgba(255, 255, 255, 0.85); 
+      backdrop-filter: blur(16px); 
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(226, 232, 240, 0.8);
+    }
+    .glass-dark { 
+      background: rgba(15, 23, 42, 0.85); 
+      backdrop-filter: blur(16px); 
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    @keyframes float-slow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+    .animate-float { animation: float-slow 4s ease-in-out infinite; }
+
+    @keyframes pulse-subtle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.03); opacity: 0.95; } }
+    .animate-pulse-subtle { animation: pulse-subtle 3s infinite ease-in-out; }
+
+    .shimmer-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer-btn::after {
+      content: '';
+      position: absolute;
+      top: -50%; left: -50%; width: 200%; height: 200%;
+      background: linear-gradient(60deg, transparent 30%, rgba(255, 255, 255, 0.2) 50%, transparent 70%);
+      transform: rotate(30deg);
+      transition: all 0.6s ease;
+    }
+    .shimmer-btn:hover::after {
+      left: 100%; top: 100%;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+      .print-full-width { width: 100% !important; max-width: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-slate-100/70 to-sky-50/50 text-slate-800 antialiased min-h-screen flex flex-col selection:bg-brand-500 selection:text-white relative">
+
+  <!-- Ambient Decorative Background Glows -->
+  <div class="fixed top-0 left-1/4 w-96 h-96 bg-sky-200/40 rounded-full filter blur-3xl pointer-events-none -z-10 animate-float"></div>
+  <div class="fixed bottom-10 right-1/4 w-96 h-96 bg-purple-200/30 rounded-full filter blur-3xl pointer-events-none -z-10"></div>
+
+  <!-- Navigation Header -->
+  <header class="bg-white/80 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 shadow-xs no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex justify-between h-16 items-center">
+        <!-- Logo & Title -->
+        <div class="flex items-center space-x-3 cursor-pointer group" onclick="switchMainTab('student')">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-700 via-indigo-600 to-sky-400 flex items-center justify-center text-white shadow-md shadow-brand-200 group-hover:scale-105 transition duration-300 font-black text-xl">
+            S
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="text-base font-extrabold text-slate-900 tracking-tight">StudentProfile</span>
+              <span class="bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-xs">PRO v4.0 MAX</span>
+            </div>
+            <p class="text-[11px] text-slate-500">ប្រព័ន្ធវាយតម្លៃ និងវិភាគបុគ្គលិកលក្ខណៈសិស្ស • អ្នកបង្កើត៖ <strong class="text-brand-700 font-bold">ជ្រុន វិសាល</strong></p>
+          </div>
+        </div>
+
+        <!-- Main Navigation Bar -->
+        <div class="flex items-center bg-slate-200/60 p-1 rounded-2xl space-x-1 border border-slate-200/80 text-xs font-semibold overflow-x-auto custom-scrollbar max-w-full">
+          <button id="nav-btn-student" onclick="switchMainTab('student')" class="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl transition-all duration-200 bg-white text-brand-700 shadow-xs whitespace-nowrap shrink-0 font-bold">
+            <i data-lucide="user-check" class="w-4 h-4"></i>
+            <span>ផ្ទាំងសិស្ស (ធ្វើតេស្ត)</span>
+          </button>
+          <button id="nav-btn-counselor" onclick="switchMainTab('counselor')" class="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl transition-all duration-200 text-slate-600 hover:text-slate-900 whitespace-nowrap shrink-0">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>ផ្ទាំងគ្រូប្រឹក្សា</span>
+          </button>
+          <button id="nav-btn-uni" onclick="switchMainTab('uni')" class="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl transition-all duration-200 text-slate-600 hover:text-slate-900 whitespace-nowrap shrink-0">
+            <i data-lucide="building-2" class="w-4 h-4"></i>
+            <span>សាកលវិទ្យាល័យ & អាហារូបករណ៍</span>
+          </button>
+          <button id="nav-btn-roadmap" onclick="switchMainTab('roadmap')" class="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl transition-all duration-200 text-indigo-700 bg-indigo-50/80 font-bold whitespace-nowrap shrink-0 border border-indigo-200/80 hover:bg-indigo-100">
+            <i data-lucide="map" class="w-4 h-4"></i>
+            <span>🗺️ ផែនទីអាជីព & អាហារូបករណ៍ក្រៅប្រទេស</span>
+          </button>
+          <button id="nav-btn-analytics" onclick="switchMainTab('analytics')" class="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl transition-all duration-200 text-slate-600 hover:text-slate-900 whitespace-nowrap shrink-0">
+            <i data-lucide="pie-chart" class="w-4 h-4"></i>
+            <span>ស្ថិតិសាលា</span>
+          </button>
+          <button id="nav-btn-compare" onclick="switchMainTab('compare')" class="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl transition-all duration-200 text-slate-600 hover:text-slate-900 whitespace-nowrap shrink-0">
+            <i data-lucide="git-compare" class="w-4 h-4"></i>
+            <span>ប្រៀបធៀបសិស្ស</span>
+          </button>
+        </div>
+
+        <!-- Quick AI Assistant Trigger Button -->
+        <div class="hidden md:flex items-center space-x-2 shrink-0">
+          <button onclick="toggleAiModal(true)" class="shimmer-btn flex items-center space-x-2 px-4 py-2 bg-gradient-to-r from-purple-600 via-indigo-600 to-brand-600 hover:from-purple-700 hover:to-brand-700 text-white font-extrabold text-xs rounded-xl shadow-md shadow-purple-200 transition transform hover:-translate-y-0.5">
+            <i data-lucide="bot" class="w-4 h-4 text-amber-300"></i>
+            <span>សួរ AI Counselor</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Body -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+
+    <!-- ========================================== -->
+    <!-- 1. STUDENT VIEW PORTAL -->
+    <!-- ========================================== -->
+    <div id="view-student-portal" class="space-y-6">
+      
+      <!-- Stepper Header -->
+      <div class="glass-card p-4 rounded-3xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-4 no-print">
+        <div class="flex items-center space-x-2 sm:space-x-4 text-xs font-bold">
+          <div id="step-indicator-1" class="flex items-center space-x-2 text-brand-600 font-extrabold">
+            <span class="w-7 h-7 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs shadow-xs">១</span>
+            <span>ព័ត៌មានផ្ទាល់ខ្លួន</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
+          <div id="step-indicator-2" class="flex items-center space-x-2 text-slate-400">
+            <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs">២</span>
+            <span>តេស្ត RIASEC (12 សំណួរ)</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
+          <div id="step-indicator-3" class="flex items-center space-x-2 text-slate-400">
+            <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs">៣</span>
+            <span>MBTI, Big Five & Intelligences</span>
+          </div>
+          <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300"></i>
+          <div id="step-indicator-4" class="flex items-center space-x-2 text-slate-400">
+            <span class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xs">៤</span>
+            <span>របាយការណ៍លទ្ធផល</span>
+          </div>
+        </div>
+
+        <div class="flex items-center space-x-2">
+          <button onclick="toggleSound()" id="sound-toggle-btn" class="px-3 py-1.5 text-xs rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 font-semibold flex items-center space-x-1.5 transition shadow-2xs" title="Toggle UI Sound Effects">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5 text-brand-600"></i>
+            <span id="sound-status-text">សំឡេង: ဖွើក</span>
+          </button>
+          <span id="quiz-progress-badge" class="px-3 py-1.5 bg-brand-50 text-brand-700 text-xs font-extrabold rounded-xl border border-brand-200/80 shadow-2xs">
+            ដំណាក់កាលទី ១/៤
+          </span>
+        </div>
+      </div>
+
+      <!-- Step 1: Personal Profile Registration Card -->
+      <div id="student-step-1" class="glass-card p-6 sm:p-10 rounded-3xl border border-slate-200/80 shadow-xl max-w-2xl mx-auto space-y-6 relative overflow-hidden">
+        
+        <!-- Feature Highlights Pills -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="px-3 py-1 bg-brand-50 text-brand-700 border border-brand-200 text-[11px] font-extrabold rounded-full flex items-center space-x-1">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-brand-600"></i>
+            <span>វិភាគដោយ AI ឆ្លាតវៃ</span>
+          </span>
+          <span class="px-3 py-1 bg-purple-50 text-purple-700 border border-purple-200 text-[11px] font-extrabold rounded-full flex items-center space-x-1">
+            <i data-lucide="brain-circuit" class="w-3.5 h-3.5 text-purple-600"></i>
+            <span>Psychometrics 4-In-1</span>
+          </span>
+          <span class="px-3 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-extrabold rounded-full flex items-center space-x-1">
+            <i data-lucide="zap" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>ទទួលបានលទ្ធផលភ្លាមៗ</span>
+          </span>
+        </div>
+
+        <div class="border-b border-slate-100 pb-4">
+          <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">សូមស្វាគមន៍មកកាន់ប្រព័ន្ធវាយតម្លៃ</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-1">បញ្ចូលព័ត៌មានផ្ទាល់ខ្លួនដើម្បីចាប់ផ្តើមធ្វើតេស្ត</h2>
+          <p class="text-xs text-slate-500 mt-1">ព័ត៌មាននេះនឹងត្រូវរៀបចំជា Profiling Dashboard សម្រាប់គ្រូប្រឹក្សាធ្វើការតម្រង់ទិសអាជីព។</p>
+        </div>
+
+        <form onsubmit="handleStartQuiz(event)" class="space-y-5 text-xs">
+          <!-- Full Name -->
+          <div>
+            <label class="block font-bold text-slate-700 mb-1.5">ឈ្មោះពេញ (Full Name): *</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+              <input type="text" id="input-student-name" required placeholder="ឧ. សុខ ចាន់ដារ៉ា" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 font-semibold transition">
+            </div>
+          </div>
+
+          <!-- Student ID & Grade -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">អត្តលេខសិស្ស (Student ID): *</label>
+              <div class="relative">
+                <i data-lucide="id-card" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+                <input type="text" id="input-student-id" required placeholder="ឧ. STU-2026-98" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 font-semibold transition">
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">កម្រិតថ្នាក់ (Grade): *</label>
+              <div class="relative">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3 z-10"></i>
+                <select id="input-student-grade" class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 font-semibold bg-white transition">
+                  <option value="ថ្នាក់ទី ៧ក១">ថ្នាក់ទី ៧ក១</option>
+                  <option value="ថ្នាក់ទី ៧ក២">ថ្នាក់ទី ៧ក២</option>
+                  <option value="ថ្នាក់ទី ៨ក១">ថ្នាក់ទី ៨ក១</option>
+                  <option value="ថ្នាក់ទី ៨ក២">ថ្នាក់ទី ៨ក២</option>
+                  <option value="ថ្នាក់ទី ៩ក១">ថ្នាក់ទី ៩ក១</option>
+                  <option value="ថ្នាក់ទី ៩ក២">ថ្នាក់ទី ៩ក២</option>
+                  <option value="ថ្នាក់ទី ១០ក១">ថ្នាក់ទី ១០ក១</option>
+                  <option value="ថ្នាក់ទី ១០ក២">ថ្នាក់ទី ១០ក២</option>
+                  <option value="ថ្នាក់ទី ១១ក១">ថ្នាក់ទី ១១ក១</option>
+                  <option value="ថ្នាក់ទី ១១ក២">ថ្នាក់ទី ១១ក២</option>
+                  <option value="ថ្នាក់ទី ១២ក១" selected>ថ្នាក់ទី ១២ក១</option>
+                  <option value="ថ្នាក់ទី ១២ក២">ថ្នាក់ទី ១២ក២</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dream Career -->
+          <div>
+            <label class="block font-bold text-slate-700 mb-1.5">ជំនាញ ឬអាជីពក្នុងក្ដីស្រមៃ (Dream Career):</label>
+            <div class="relative">
+              <i data-lucide="briefcase" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+              <input type="text" id="input-student-dream" placeholder="ឧ. Software Engineer, Doctor, Graphic Designer..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100 font-semibold transition">
+            </div>
+          </div>
+
+          <!-- Track / Stream Visual Cards -->
+          <div>
+            <label class="block font-bold text-slate-700 mb-2">ទិសដៅសិក្សា (Track/Stream):</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="p-4 border border-slate-200 rounded-2xl flex items-center space-x-3 cursor-pointer hover:border-brand-500 hover:bg-brand-50/50 transition group">
+                <input type="radio" name="track" value="STEM / វិទ្យាសាស្ត្រពិត" checked class="w-4 h-4 text-brand-600">
+                <div>
+                  <span class="font-extrabold text-slate-900 block group-hover:text-brand-700">🔬 STEM Track</span>
+                  <span class="text-[11px] text-slate-500">វិទ្យាសាស្ត្រពិត បច្ចេកវិទ្យា & វិស្វកម្ម</span>
+                </div>
+              </label>
+
+              <label class="p-4 border border-slate-200 rounded-2xl flex items-center space-x-3 cursor-pointer hover:border-purple-500 hover:bg-purple-50/50 transition group">
+                <input type="radio" name="track" value="Social / វិទ្យាសាស្ត្រសង្គម" class="w-4 h-4 text-purple-600">
+                <div>
+                  <span class="font-extrabold text-slate-900 block group-hover:text-purple-700">🎨 Social Track</span>
+                  <span class="text-[11px] text-slate-500">វិទ្យាសាស្ត្រសង្គម ភាសា & សិល្បៈ</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- CTA Button -->
+          <button type="submit" class="shimmer-btn w-full py-3.5 bg-gradient-to-r from-brand-600 via-indigo-600 to-purple-600 hover:from-brand-700 hover:to-purple-700 text-white font-extrabold rounded-2xl shadow-lg shadow-brand-200 transition transform hover:-translate-y-0.5 flex items-center justify-center space-x-2 text-sm">
+            <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+            <span>ចាប់ផ្តើមធ្វើតេស្ត RIASEC (១២ សំណួរ)</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- Step 2: Holland RIASEC Assessment Quiz -->
+      <div id="student-step-2" class="hidden glass-card p-6 sm:p-10 rounded-3xl border border-slate-200/80 shadow-xl max-w-3xl mx-auto space-y-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+          <div>
+            <span id="question-card-title" class="text-xs font-bold text-brand-600 uppercase tracking-wider">វិមាត្រ៖ Realistic</span>
+            <h3 id="riasec-q-number" class="text-sm font-black text-slate-900 mt-0.5">សំណួរ 1/12</h3>
+          </div>
+          <span class="text-xs text-slate-400 font-bold px-3 py-1 bg-slate-100 rounded-full">ជ្រើសរើសពិន្ទុពី ១ ដល់ ៥</span>
+        </div>
+
+        <div class="space-y-6 py-2">
+          <p id="riasec-q-text" class="text-base font-extrabold text-slate-800 leading-relaxed text-center py-6 bg-gradient-to-r from-slate-50 via-sky-50/40 to-slate-50 rounded-2xl border border-slate-200 px-6 shadow-inner">
+            តើអ្នកចូលចិត្តការដំឡើង ជួសជុល ឬពិសោធន៍ឧបករណ៍បច្ចេកវិទ្យាជាក់ស្តែងដែរឬទេ?
+          </p>
+
+          <div id="riasec-options-container" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <!-- Dynamic rating buttons -->
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+          <button id="btn-riasec-prev" onclick="navigateRiasecQ(-1)" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50 disabled:opacity-40 transition" disabled>
+            <i data-lucide="chevron-left" class="w-4 h-4 inline"></i> ថយក្រោយ
+          </button>
+          <button id="btn-riasec-next" onclick="navigateRiasecQ(1)" class="px-6 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-extrabold text-xs rounded-xl shadow-md transition">
+            បន្ទាប់ <i data-lucide="chevron-right" class="w-4 h-4 inline"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3: Psychometrics (MBTI, Big Five OCEAN, Multiple Intelligences & VARK) -->
+      <div id="student-step-3" class="hidden glass-card p-6 sm:p-10 rounded-3xl border border-slate-200/80 shadow-xl max-w-4xl mx-auto space-y-6">
+        <div class="border-b border-slate-100 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-brand-600 uppercase tracking-wider">ផ្នែកទី ២៖ Psychometric Evaluation Models</span>
+            <h3 class="text-xl font-black text-slate-900 mt-0.5">តេស្តបុគ្គលិកលក្ខណៈស្តង់ដារអន្តរជាតិ (MBTI, Big Five, Intelligences & VARK)</h3>
+          </div>
+          <span class="text-[11px] font-extrabold px-3 py-1.5 bg-purple-100 text-purple-800 border border-purple-200 rounded-full shrink-0 shadow-2xs">
+            ✨ 4-In-1 Scientific Evaluation
+          </span>
+        </div>
+
+        <div class="space-y-8 text-xs">
+          <!-- MBTI -->
+          <div class="p-5 rounded-2xl bg-slate-50/90 border border-slate-200 space-y-4">
+            <h4 class="font-extrabold text-sm text-slate-900 flex items-center space-x-2">
+              <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs">១</span>
+              <span>MBTI Personality Type Indicator (អ័ក្សទាំង ៤)</span>
+            </h4>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-3.5 bg-white rounded-2xl border border-slate-200 space-y-2">
+                <label class="font-bold text-slate-800 block">១.១ របៀបទទួលថាមពលចិត្ត (Energy Direction):</label>
+                <div class="space-y-1.5">
+                  <label class="p-2.5 border rounded-xl flex items-center space-x-2 cursor-pointer hover:bg-slate-50">
+                    <input type="radio" name="mbti_ei" value="E" checked class="text-brand-600">
+                    <span><strong>Extrovert (E):</strong> ចូលចិត្តសង្គម ការសន្ទនាផ្ទាល់ និងធ្វើសកម្មភាពក្រៅ</span>
+                  </label>
+                  <label class="p-2.5 border rounded-xl flex items-center space-x-2 cursor-pointer hover:bg-slate-50">
+                    <input type="radio" name="mbti_ei" value="I" class="text-brand-600">
+                    <span><strong>Introvert (I):</strong> ចូលចិត្តភាពស្ងប់ស្ងាត់ ការគិតពិចារណាម្នាក់ឯង</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="p-3.5 bg-white rounded-2xl border border-slate-200 space-y-2">
+                <label class="font-bold text-slate-800 block">១.២ របៀបទទួលបានព័ត៌មាន (Perception):</label>
+                <div class="space-y-1.5">
+                  <label class="p-2.5 border rounded-xl flex items-center space-x-2 cursor-pointer hover:bg-slate-50">
+                    <input type="radio" name="mbti_sn" value="N" checked class="text-brand-600">
+                    <span><strong>Intuition (N):</strong> មើលរូបភាពធំ គំនិតច្នៃប្រឌិត និងលទ្ធភាពអនាគត</span>
+                  </label>
+                  <label class="p-2.5 border rounded-xl flex items-center space-x-2 cursor-pointer hover:bg-slate-50">
+                    <input type="radio" name="mbti_sn" value="S" class="text-brand-600">
+                    <span><strong>Sensing (S):</strong> ផ្អែកលើទិន្នន័យជាក់ស្តែង ការពិត និងបទពិសោធន៍ផ្ទាល់</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="p-3.5 bg-white rounded-2xl border border-slate-200 space-y-2">
+                <label class="font-bold text-slate-800 block">១.៣ របៀបធ្វើសេចក្តីសម្រេចចិត្ត (Decision Making):</label>
+                <div class="space-y-1.5">
+                  <label class="p-2.5 border rounded-xl flex items-center space-x-2 cursor-pointer hover:bg-slate-50">
+                    <input type="radio" name="mbti_tf" value="T" checked class="text-brand-600">
+                    <span><strong>Thinking (T):</strong> ប្រើតក្កវិជ្ជា ការវិភាគប្រៀបធៀប និងហេតុផលសុទ្ធសាធ</span>
+                  </label>
+                  <label class="p-2.5 border rounded-xl flex items-center space-x-2 cursor-pointer hover:bg-slate-50">
+                    <input type="radio" name="mbti_tf" value="F" class="text-brand-600">
+                    <span><strong>Feeling (F):</strong> ប្រើអារម្មណ៍ ការយោគយល់ និងតម្លៃផ្លូវចិត្តមនុស្ស</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="p-3.5 bg-white rounded-2xl border border-slate-200 space-y-2">
+                <label class="font-bold text-slate-800 block">១.៤ របៀបរៀបចំជីវិត និងផែនការ (Lifestyle Structure):</label>
+                <div class="space-y-1.5">
+                  <label class="p-2.5 border rounded-xl flex items-center space-x-2 cursor-pointer hover:bg-slate-50">
+                    <input type="radio" name="mbti_jp" value="J" checked class="text-brand-600">
+                    <span><strong>Judging (J):</strong> មានផែនការ កាលវិភាគ និងរបៀបរៀបរយច្បាស់លាស់</span>
+                  </label>
+                  <label class="p-2.5 border rounded-xl flex items-center space-x-2 cursor-pointer hover:bg-slate-50">
+                    <input type="radio" name="mbti_jp" value="P" class="text-brand-600">
+                    <span><strong>Perceiving (P):</strong> មានភាពបត់បែន រក្សាចម្លើយចំហ និងធ្វើតាមកាលៈទេសៈ</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Big Five OCEAN -->
+          <div class="p-5 rounded-2xl bg-purple-50/60 border border-purple-100 space-y-4">
+            <h4 class="font-extrabold text-sm text-purple-950 flex items-center space-x-2">
+              <span class="w-6 h-6 rounded-lg bg-purple-600 text-white flex items-center justify-center text-xs">២</span>
+              <span>Big Five Personality Traits (OCEAN Model)</span>
+            </h4>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-3.5 bg-white rounded-2xl border border-slate-200 space-y-2">
+                <label class="font-bold text-slate-800 block">២.១ Openness (ភាពបើកទូលាយគំនិតច្នៃប្រឌិត):</label>
+                <select id="ocean-o" class="w-full p-2.5 rounded-xl border border-slate-300 bg-slate-50 font-semibold">
+                  <option value="8">ខ្ពស់ខ្លាំង - ចូលចិត្តរៀនអ្វីថ្មីៗ គំនិតច្នៃប្រឌិតស្មុគស្មាញ</option>
+                  <option value="6" selected>មធ្យម - បើកទទួលគំនិតថ្មីៗតាមកាលៈទេសៈ</option>
+                  <option value="4">ទាប - ចូលចិត្តវិធីសាស្ត្រចាស់ៗដែលមានសុវត្ថិភាព</option>
+                </select>
+              </div>
+
+              <div class="p-3.5 bg-white rounded-2xl border border-slate-200 space-y-2">
+                <label class="font-bold text-slate-800 block">២.២ Conscientiousness (ភាពម៉ត់ចត់/ទទួលខុសត្រូវ):</label>
+                <select id="ocean-c" class="w-full p-2.5 rounded-xl border border-slate-300 bg-slate-50 font-semibold">
+                  <option value="9" selected>ខ្ពស់ខ្លាំង - មានកាលវិភាគច្បាស់លាស់ ធ្វើការដល់គោលដៅ</option>
+                  <option value="6">មធ្យម - ធ្វើការងារបានល្អ ប៉ុន្តែជួនកាលមានការបត់បែន</option>
+                  <option value="4">ទាប - ធ្វើការងារតាមអារម្មណ៍ បត់បែនភ្លាមៗ</option>
+                </select>
+              </div>
+
+              <div class="p-3.5 bg-white rounded-2xl border border-slate-200 space-y-2">
+                <label class="font-bold text-slate-800 block">២.៣ Extraversion (កម្រិតទំនាក់ទំនងសង្គម):</label>
+                <select id="ocean-e" class="w-full p-2.5 rounded-xl border border-slate-300 bg-slate-50 font-semibold">
+                  <option value="8">ខ្ពស់ - ចូលចិត្តការជួបជុំ និងដឹកនាំសន្ទនា</option>
+                  <option value="5" selected>មធ្យម (Ambivert) - អាចនៅស្ងាត់ក៏បាន ចូលសង្គមក៏បាន</option>
+                  <option value="3">ទាប - ចូលចិត្តធ្វើការស្ងប់ស្ងាត់ម្នាក់ឯង</option>
+                </select>
+              </div>
+
+              <div class="p-3.5 bg-white rounded-2xl border border-slate-200 space-y-2">
+                <label class="font-bold text-slate-800 block">២.៤ Emotional Stability (ភាពស្ងប់ស្ងាត់ផ្លូវចិត្ត):</label>
+                <select id="ocean-n" class="w-full p-2.5 rounded-xl border border-slate-300 bg-slate-50 font-semibold">
+                  <option value="8" selected>ខ្ពស់ - គ្រប់គ្រងអារម្មណ៍បានល្អ មិនងាយតប់ប្រមល់</option>
+                  <option value="5">មធ្យម - អាចមានការបារម្ភពេលប្រឈមសម្ពាធប្រឡង</option>
+                  <option value="3">ទាប - ងាយរងសម្ពាធផ្លូវចិត្ត និងបារម្ភច្រើន</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Multiple Intelligences & VARK -->
+          <div class="p-5 rounded-2xl bg-amber-50/60 border border-amber-100 space-y-3">
+            <h4 class="font-extrabold text-sm text-amber-950 flex items-center space-x-2">
+              <span class="w-6 h-6 rounded-lg bg-amber-600 text-white flex items-center justify-center text-xs">៣</span>
+              <span>Gardner's Multiple Intelligences (ទេពកោសល្យពហុបញ្ញា ២ ចម្បង)</span>
+            </h4>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="p-3 bg-white border rounded-xl flex items-start space-x-2 cursor-pointer hover:bg-slate-50">
+                <input type="checkbox" name="intel_check" value="Logical-Mathematical" checked class="mt-0.5 text-brand-600">
+                <span><strong>Logical-Mathematical:</strong> ពូកែខាងគណិតវិទ្យា តក្កវិជ្ជា ការដោះស្រាយល្បែងក្បាល</span>
+              </label>
+
+              <label class="p-3 bg-white border rounded-xl flex items-start space-x-2 cursor-pointer hover:bg-slate-50">
+                <input type="checkbox" name="intel_check" value="Linguistic-Verbal" checked class="mt-0.5 text-brand-600">
+                <span><strong>Linguistic-Verbal:</strong> ពូកែខាងភាសា ការសរសេរ ការនិយាយ និងការអាន</span>
+              </label>
+
+              <label class="p-3 bg-white border rounded-xl flex items-start space-x-2 cursor-pointer hover:bg-slate-50">
+                <input type="checkbox" name="intel_check" value="Spatial-Visual" class="mt-0.5 text-brand-600">
+                <span><strong>Spatial-Visual:</strong> ពូកែខាងគូររូប រចនាប្លង់ មើលផែនទី និងរូបភាព 3D</span>
+              </label>
+
+              <label class="p-3 bg-white border rounded-xl flex items-start space-x-2 cursor-pointer hover:bg-slate-50">
+                <input type="checkbox" name="intel_check" value="Interpersonal" class="mt-0.5 text-brand-600">
+                <span><strong>Interpersonal:</strong> ពូកែយល់ពីអារម្មណ៍អ្នកដទៃ ការដឹកនាំ និងសម្របសម្រួលក្រុម</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-blue-50/60 border border-blue-100 space-y-3">
+            <h4 class="font-extrabold text-sm text-blue-950 flex items-center space-x-2">
+              <span class="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs">៤</span>
+              <span>VARK Learning Style (រចនាបថរៀនសូត្រលឿនបំផុត)</span>
+            </h4>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label class="p-3 bg-white border rounded-xl flex items-start space-x-2 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="vark_q" value="Visual (មើលរូបភាព/តារាង)" checked class="mt-0.5 text-brand-600">
+                <span><strong>Visual:</strong> មើលរូបភាព តារាង វីដេអូ ឬ Diagram</span>
+              </label>
+              <label class="p-3 bg-white border rounded-xl flex items-start space-x-2 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="vark_q" value="Auditory (ស្តាប់ការសន្ទនា)" class="mt-0.5 text-brand-600">
+                <span><strong>Auditory:</strong> ស្តាប់ការបង្រៀន ការពិភាក្សា ឬ Podcast</span>
+              </label>
+              <label class="p-3 bg-white border rounded-xl flex items-start space-x-2 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="vark_q" value="Kinesthetic (អនុវត្តផ្ទាល់)" class="mt-0.5 text-brand-600">
+                <span><strong>Kinesthetic:</strong> អនុវត្តធ្វើផ្ទាល់ដៃ ពិសោធន៍ជាក់ស្តែង</span>
+              </label>
+              <label class="p-3 bg-white border rounded-xl flex items-start space-x-2 cursor-pointer hover:bg-slate-50">
+                <input type="radio" name="vark_q" value="Read/Write (អាននិងកត់ត្រា)" class="mt-0.5 text-brand-600">
+                <span><strong>Read/Write:</strong> អានសៀវភៅ និងការសរសេរកត់ត្រាមេរៀន</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-6 border-t border-slate-100">
+          <button type="button" onclick="goToStep(2)" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-bold text-xs hover:bg-slate-50 flex items-center space-x-1">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            <span>ថយក្រោយ</span>
+          </button>
+          <button type="button" onclick="submitCompleteAssessment()" class="px-7 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-extrabold text-xs rounded-xl hover:from-emerald-700 hover:to-teal-700 shadow-lg shadow-emerald-200 flex items-center space-x-2 transition">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>បញ្ជូនលទ្ធផល និងមើលរបាយការណ៍</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 4: Report Results -->
+      <div id="student-step-4" class="hidden max-w-4xl mx-auto space-y-6">
+        <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 text-white p-7 rounded-3xl shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4
